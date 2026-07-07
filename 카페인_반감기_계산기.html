@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>카페인 반감기 계산기</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css" />
+<style>
+  :root {
+    --surface-2: #ffffff;
+    --surface-1: #f4f3ef;
+    --surface-0: #eeece5;
+    --text-primary: #1a1a18;
+    --text-secondary: #5f5e5a;
+    --text-muted: #888780;
+    --border: #d3d1c7;
+    --border-strong: #b4b2a9;
+    --radius: 8px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface-2: #2c2c2a;
+      --surface-1: #26221f;
+      --surface-0: #1c1a18;
+      --text-primary: #f1efe8;
+      --text-secondary: #b4b2a9;
+      --text-muted: #888780;
+      --border: #444441;
+      --border-strong: #5f5e5a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--surface-0);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 2rem 1rem;
+    display: flex;
+    justify-content: center;
+  }
+  .wrap { width: 100%; max-width: 640px; }
+  h1 { font-size: 20px; font-weight: 500; margin: 0 0 1.5rem; }
+  select, input[type="time"], input[type="number"] {
+    height: 36px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-primary);
+    padding: 0 10px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+  }
+  select:hover, input:hover { border-color: var(--border-strong); }
+  button {
+    height: 36px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-primary);
+    padding: 0 14px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--surface-1); }
+  button:active { transform: scale(0.98); }
+  input[type="range"] {
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border-strong);
+    cursor: pointer;
+  }
+  .row { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; }
+  .entry {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: var(--surface-1); border-radius: var(--radius);
+    font-size: 14px; margin-bottom: 6px;
+  }
+  .entry button { height: auto; border: none; background: transparent; padding: 2px 8px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  .card { background: var(--surface-1); border-radius: var(--radius); padding: 1rem; }
+  .card p.label { font-size: 13px; color: var(--text-secondary); margin: 0 0 4px; }
+  .card p.value { font-size: 24px; font-weight: 500; margin: 0; }
+  svg text { fill: var(--text-muted); font-size: 11px; }
+  .footer-note { font-size: 12px; color: var(--text-muted); margin-top: 2rem; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>카페인 반감기 계산기</h1>
+
+  <div class="row">
+    <select id="drinkType" style="flex:1;">
+      <option value="150">아메리카노 / 커피 (약 150mg)</option>
+      <option value="150">카페라떼 (약 150mg)</option>
+      <option value="80">에너지드링크 (약 80mg)</option>
+      <option value="100">카페인정 1알 (약 100mg)</option>
+      <option value="35">콜라 한 캔 (약 35mg)</option>
+      <option value="0">직접 입력</option>
+    </select>
+    <input type="number" id="customMg" placeholder="mg" style="width:70px; display:none;" min="0" step="5" />
+  </div>
+
+  <div class="row">
+    <label style="font-size:14px; color:var(--text-secondary); white-space:nowrap;">마신 시각</label>
+    <input type="time" id="drinkTime" style="flex:1;" />
+    <button id="addBtn"><i class="ti ti-plus" style="font-size:16px; vertical-align:-2px; margin-right:4px;"></i>추가</button>
+  </div>
+
+  <div id="entryList" style="margin-bottom: 1.5rem;"></div>
+
+  <div class="row" style="margin-bottom: 1.5rem;">
+    <label style="font-size:14px; color:var(--text-secondary); white-space:nowrap;">취침 목표 잔량</label>
+    <input type="range" id="threshold" min="10" max="100" value="50" step="5" style="flex:1;" />
+    <span id="thresholdOut" style="font-size:14px; font-weight:500; min-width:52px; text-align:right;">50 mg</span>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <p class="label">지금 체내 카페인 잔량</p>
+      <p class="value" id="nowAmount">0 mg</p>
+    </div>
+    <div class="card">
+      <p class="label">안전 취침 예상 시각</p>
+      <p class="value" id="safeTime">-</p>
+    </div>
+  </div>
+
+  <div>
+    <p style="font-size:13px; color:var(--text-secondary); margin:0 0 8px;">앞으로 12시간 동안 체내 카페인 변화</p>
+    <svg id="chart" viewBox="0 0 640 200" style="width:100%; height:200px; overflow:visible;"></svg>
+  </div>
+
+  <p class="footer-note">
+    카페인 반감기는 평균 5시간을 기준으로 계산한 추정치이며, 실제 대사 속도는 개인차가 있을 수 있습니다.
+    음료별 mg 수치는 대표값이며 제품마다 다를 수 있습니다.
+  </p>
+</div>
+
+<script>
+let entries = [];
+let idCounter = 0;
+const drinkNames = {150:'커피류', 80:'에너지드링크', 100:'카페인정', 35:'콜라', 0:'직접입력'};
+
+function nowHM(){
+  const d = new Date();
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+document.getElementById('drinkTime').value = nowHM();
+
+document.getElementById('drinkType').addEventListener('change', (e)=>{
+  document.getElementById('customMg').style.display = e.target.value === '0' ? 'block' : 'none';
+});
+
+document.getElementById('threshold').addEventListener('input', (e)=>{
+  document.getElementById('thresholdOut').textContent = e.target.value + ' mg';
+  render();
+});
+
+document.getElementById('addBtn').addEventListener('click', ()=>{
+  const typeVal = document.getElementById('drinkType').value;
+  let mg = parseFloat(typeVal);
+  let label = drinkNames[typeVal];
+  if (typeVal === '0'){
+    mg = parseFloat(document.getElementById('customMg').value) || 0;
+  }
+  const time = document.getElementById('drinkTime').value;
+  if (!time || mg <= 0) return;
+  entries.push({ id: idCounter++, mg, label, time });
+  render();
+});
+
+function entryDate(timeStr){
+  const [h,m] = timeStr.split(':').map(Number);
+  const d = new Date();
+  d.setHours(h, m, 0, 0);
+  return d;
+}
+
+function remainingAt(refDate){
+  let total = 0;
+  for (const e of entries){
+    const start = entryDate(e.time);
+    const elapsedHours = (refDate - start) / 3600000;
+    if (elapsedHours < 0) continue;
+    total += e.mg * Math.pow(0.5, elapsedHours / 5);
+  }
+  return total;
+}
+
+function formatTime(d){
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+
+function renderList(){
+  const list = document.getElementById('entryList');
+  list.innerHTML = '';
+  if (entries.length === 0){
+    list.innerHTML = '<p style="font-size:13px; color:var(--text-muted); margin:0;">아직 입력된 섭취 기록이 없어요.</p>';
+    return;
+  }
+  entries.forEach(e=>{
+    const row = document.createElement('div');
+    row.className = 'entry';
+    row.innerHTML = '<span>' + e.time + ' · ' + e.label + ' · ' + Math.round(e.mg) + 'mg</span>';
+    const btn = document.createElement('button');
+    btn.setAttribute('aria-label','삭제');
+    btn.innerHTML = '<i class="ti ti-x" style="font-size:16px;"></i>';
+    btn.addEventListener('click', ()=>{ entries = entries.filter(x=>x.id!==e.id); render(); });
+    row.appendChild(btn);
+    list.appendChild(row);
+  });
+}
+
+function renderChart(){
+  const now = new Date();
+  const threshold = parseFloat(document.getElementById('threshold').value);
+  const points = [];
+  let safeTime = null;
+  for (let m = 0; m <= 720; m += 15){
+    const t = new Date(now.getTime() + m*60000);
+    const val = remainingAt(t);
+    points.push({m, val});
+    if (safeTime === null && val <= threshold){
+      safeTime = t;
+    }
+  }
+  const maxVal = Math.max(threshold, ...points.map(p=>p.val), 10);
+  const w = 640, h = 200, padL = 30, padB = 20, padT = 10;
+  const plotW = w - padL - 10, plotH = h - padT - padB;
+
+  function x(m){ return padL + (m/720) * plotW; }
+  function y(v){ return padT + plotH - (v/maxVal) * plotH; }
+
+  let path = 'M ' + points.map(p => x(p.m) + ' ' + y(p.val)).join(' L ');
+  const thresholdY = y(threshold);
+
+  let svg = '';
+  svg += '<line x1="' + padL + '" y1="' + thresholdY + '" x2="' + (w-10) + '" y2="' + thresholdY + '" stroke="var(--border-strong)" stroke-dasharray="4 4" stroke-width="1" />';
+  svg += '<text x="' + (w-10) + '" y="' + (thresholdY - 4) + '" text-anchor="end">목표 ' + Math.round(threshold) + 'mg</text>';
+  svg += '<path d="' + path + '" fill="none" stroke="#0F6E56" stroke-width="2" />';
+
+  if (safeTime){
+    const mAtSafe = (safeTime - now) / 60000;
+    svg += '<circle cx="' + x(mAtSafe) + '" cy="' + y(threshold) + '" r="4" fill="#0F6E56" />';
+  }
+
+  for (let m = 0; m <= 720; m += 180){
+    const t = new Date(now.getTime() + m*60000);
+    svg += '<text x="' + x(m) + '" y="' + (h-4) + '" text-anchor="middle">' + formatTime(t) + '</text>';
+  }
+
+  document.getElementById('chart').innerHTML = svg;
+  document.getElementById('nowAmount').textContent = Math.round(remainingAt(now)) + ' mg';
+  document.getElementById('safeTime').textContent = safeTime ? formatTime(safeTime) : '12시간 내 도달 안함';
+}
+
+function render(){
+  renderList();
+  renderChart();
+}
+
+render();
+setInterval(render, 60000);
+</script>
+</body>
+</html>
