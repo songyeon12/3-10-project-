@@ -1,0 +1,578 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Gmarket+Sans:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --page-bg: #FBE7EE;
+    --card-bg: #FFFFFF;
+    --card-border: #F2D2DD;
+    --accent: #D6577F;
+    --accent-hover: #C14468;
+    --accent-tint: #FCE4EA;
+    --text-primary: #3A2632;
+    --text-secondary: #8C6A76;
+    --text-muted: #B295A0;
+    --highlight: rgba(214, 87, 127, 0.15);
+    --trend-up: #E74C3C;
+    --trend-down: #2ECC71;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--page-bg) !important; margin: 0; }
+  .cc-wrap {
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text-primary);
+    background: var(--page-bg);
+    min-height: 100vh;
+    padding: 2rem 1rem 3rem;
+  }
+  .cc-inner { max-width: 620px; margin: 0 auto; }
+  .cc-header { text-align: center; margin-bottom: 1.75rem; }
+  .cc-title {
+    font-family: 'Gmarket Sans', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    color: var(--text-primary);
+    letter-spacing: -0.5px;
+  }
+  .cc-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+  .cc-tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+  .cc-tab {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    text-align: center;
+  }
+  .cc-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .cc-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .cc-row { display: flex; align-items: center; gap: 8px; margin-bottom: 0.9rem; }
+  .cc-label { font-size: 13px; color: var(--text-secondary); white-space: nowrap; min-width: 78px; }
+  
+  .cc-wrap select, .cc-wrap input[type="number"], .cc-wrap input[type="time"] {
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: #FFFDFD;
+    color: var(--text-primary);
+    padding: 0 10px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    width: 100%;
+  }
+  .cc-wrap select:focus, .cc-wrap input:focus { outline: none; border-color: var(--accent); }
+  .cc-wrap button {
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+    padding: 0 16px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cc-wrap button:hover { background: var(--accent-hover); }
+  
+  .cc-wrap input[type="range"] {
+    -webkit-appearance: none;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--accent-tint);
+    width: 100%;
+  }
+  .cc-wrap input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+  }
+  .cc-entry {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: var(--accent-tint); border-radius: 10px;
+    font-size: 14px; margin-bottom: 6px;
+  }
+  .cc-entry button {
+    height: auto; border: none; background: transparent; color: var(--accent-hover); padding: 2px 6px;
+  }
+  .cc-stats { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-bottom: 1rem; }
+  .cc-stats.cc-three { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .cc-stat { background: var(--accent-tint); border-radius: 12px; padding: 0.9rem; }
+  .cc-stat p.cc-stat-label { font-size: 12px; color: var(--text-secondary); margin: 0 0 4px; }
+  .cc-stat p.cc-stat-value { font-size: 20px; font-weight: 700; margin: 0; color: var(--accent-hover); display: flex; align-items: center; gap: 4px; }
+  .cc-stat .cc-face { font-size: 22px; line-height: 1; }
+  .cc-muted { font-size: 13px; color: var(--text-muted); margin: 0; }
+  .cc-hint { font-size: 12px; color: var(--text-muted); margin: 4px 0 0; }
+  
+  .cc-streak-box { text-align: center; }
+  .cc-streak-num { font-family: 'Gmarket Sans', sans-serif; font-size: 34px; font-weight: 700; margin: 4px 0 12px; color: var(--accent-hover); }
+  
+  .cc-total-badge {
+    background-color: var(--accent);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-left: auto;
+  }
+
+  .trend-up-text { color: var(--trend-up); font-weight: 700; }
+  .trend-down-text { color: var(--trend-down); font-weight: 700; }
+</style>
+
+<div class="cc-wrap">
+<div class="cc-inner">
+
+<div class="cc-header">
+  <p class="cc-title">나의 스마트 카페인 다이어리</p>
+  <p class="cc-sub">내 몸을 위한 건강한 약속 · 디카페인 프로젝트</p>
+</div>
+
+<div class="cc-tabs">
+  <button class="cc-tab active" id="tabCalc" onclick="switchTab('calc')">오늘 계산기</button>
+  <button class="cc-tab" id="tabBoard" onclick="switchTab('board')">일별 누적 기록</button>
+  <button class="cc-tab" id="tabStreak" onclick="switchTab('streak')">무카페인 챌린지</button>
+</div>
+
+<div id="panelCalc">
+  <div class="cc-card">
+    <div class="cc-row">
+      <select id="drinkType" style="flex:1;">
+        <option value="150">매장용 커피 / 아메리카노 (약 150mg)</option>
+        <option value="100">몬스터 에너지 (약 100mg)</option>
+        <option value="60">핫식스 (약 60mg)</option>
+        <option value="30">스누피 초코우유 (약 30mg)</option>
+        <option value="23">콜라 한 캔 (약 23mg)</option>
+        <option value="16">초콜릿 한 갑 (약 16mg)</option>
+        <option value="0">✨ 직접 입력 (기타 음료)</option>
+      </select>
+      <input type="number" id="customMg" placeholder="mg 직접 입력" style="width:110px; display:none;" min="0" step="5" />
+    </div>
+    <div class="cc-row">
+      <span class="cc-label">마신 시각</span>
+      <input type="time" id="drinkTime" style="flex:1;" />
+      <button id="addBtn">목록에 추가</button>
+    </div>
+    
+    <div class="cc-row" style="margin-top: 12px; margin-bottom: 6px;">
+      <span class="cc-label" style="font-weight: 700;">오늘 추가한 목록</span>
+      <span class="cc-total-badge" id="totalTodaySum">오늘 총 섭취량: 0 mg</span>
+    </div>
+    
+    <div id="entryList" style="margin-bottom: 0.75rem;"></div>
+    
+    <div class="cc-row">
+      <span class="cc-label">마신 이유</span>
+      <select id="reason" style="flex:1;">
+        <option value="habit">그냥 습관적으로</option>
+        <option value="stress">스트레스 받아서</option>
+        <option value="fatigue">너무 졸리고 피곤해서</option>
+        <option value="taste">맛있어서</option>
+      </select>
+    </div>
+    <div class="cc-row" style="margin-bottom:0;">
+      <span class="cc-label">안심 취침 기준</span>
+      <input type="range" id="threshold" min="10" max="100" value="50" step="5" style="flex:1;" />
+      <span id="thresholdOut" style="font-size:14px; font-weight:500; min-width:52px; text-align:right;">50 mg</span>
+    </div>
+    <p class="cc-hint">💡 음료 추가 시 카페인 용량에 맞춰 취침 안전 지표 슬라이더가 자동 이동합니다.</p>
+  </div>
+
+  <div class="cc-stats cc-three">
+    <div class="cc-stat">
+      <p class="cc-stat-label">현재 체내 잔량</p>
+      <p class="cc-stat-value"><span class="cc-face" id="nowFace">😌</span><span id="nowAmount">0 mg</span></p>
+    </div>
+    <div class="cc-stat">
+      <p class="cc-stat-label">어제 대비 증가율</p>
+      <p class="cc-stat-value" id="compareYesterday" style="font-size: 15px;">비교 대상 없음</p>
+    </div>
+    <div class="cc-stat">
+      <p class="cc-stat-label">안심 취침 가능 시각</p>
+      <p class="cc-stat-value" id="safeTime" style="font-size: 18px;">-</p>
+    </div>
+  </div>
+
+  <div class="cc-card">
+    <p class="cc-muted" style="margin-bottom:8px;">앞으로 12시간 동안 체내 카페인 변화 (주홍 하이라이트 = 기준치 초과 시간)</p>
+    <svg id="chart" viewBox="0 0 640 200" style="width:100%; height:200px; overflow:visible;"></svg>
+  </div>
+
+  <div class="cc-card">
+    <p class="cc-muted" style="margin-bottom:8px; font-weight:500; color:var(--accent-hover);">오늘의 맞춤 처방전</p>
+    <p style="font-size:15px; margin:0; line-height:1.6;" id="prescription">섭취 기록을 추가하면 실시간 피드백이 나옵니다.</p>
+  </div>
+
+  <button id="saveDayBtn" style="width:100%;">오늘 하루 최종 기록 마감 및 저장하기</button>
+  <p id="saveStatus" class="cc-muted" style="margin:8px 0 0; text-align: center; font-weight: bold;"></p>
+</div>
+
+<div id="panelBoard" style="display:none;">
+  <div class="cc-stats">
+    <div class="cc-stat">
+      <p class="cc-stat-label">총 기록 일수</p>
+      <p class="cc-stat-value" id="totalRecordedDays">0일</p>
+    </div>
+    <div class="cc-stat">
+      <p class="cc-stat-label">하루 평균 섭취량</p>
+      <p class="cc-stat-value" id="averageCaffeine">0 mg</p>
+    </div>
+  </div>
+  <p class="cc-muted" style="margin-bottom:10px; font-weight: bold;">📅 나의 날짜별 누적 카페인 리스트</p>
+  <div id="historyLogList" style="margin-bottom:1rem;"></div>
+  <button class="cc-wrap button" onclick="clearAllHistory()" style="width:100%; background-color:#EEE; color:#666; border:none; border-radius:10px;">전체 기록 초기화하기</button>
+</div>
+
+<div id="panelStreak" style="display:none;">
+  <div class="cc-card cc-streak-box">
+    <p class="cc-muted">나의 무카페인 연속 성공 기록</p>
+    <p class="cc-streak-num" id="myStreak">0일</p>
+    <button id="markFreeBtn" style="width: 100%;">오늘 카페인 안 마셨어요! ✋</button>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script>
+// 내부 저장 데이터 구조 정의
+let entries = JSON.parse(localStorage.getItem('cc_today_entries')) || [];
+let historyLog = JSON.parse(localStorage.getItem('cc_history_log')) || {};
+let streakData = JSON.parse(localStorage.getItem('cc_streak_data')) || { count: 0, lastFreeDate: '' };
+let idCounter = entries.length > 0 ? Math.max(...entries.map(e=>e.id)) + 1 : 0;
+
+const drinkNames = {150:'매장커피', 100:'몬스터', 60:'핫식스', 30:'스누피초코', 23:'콜라', 16:'초콜릿', 0:'직접입력'};
+const reasonNames = {habit:'습관형', stress:'스트레스형', fatigue:'피로형', taste:'맛있어서형'};
+
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth()+1).toString().padStart(2,'0') + '-' + d.getDate().toString().padStart(2,'0');
+}
+
+function yesterdayStr(){
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return d.getFullYear() + '-' + (d.getMonth()+1).toString().padStart(2,'0') + '-' + d.getDate().toString().padStart(2,'0');
+}
+
+function getFace(mg){
+  if (mg < 20) return '😌';
+  if (mg < 60) return '🙂';
+  if (mg < 100) return '😐';
+  if (mg < 150) return '😣';
+  if (mg < 200) return '🥱';
+  return '🥴';
+}
+
+function switchTab(name){
+  document.getElementById('panelCalc').style.display = name === 'calc' ? 'block' : 'none';
+  document.getElementById('panelBoard').style.display = name === 'board' ? 'block' : 'none';
+  document.getElementById('panelStreak').style.display = name === 'streak' ? 'block' : 'none';
+  document.getElementById('tabCalc').className = 'cc-tab' + (name==='calc' ? ' active' : '');
+  document.getElementById('tabBoard').className = 'cc-tab' + (name==='board' ? ' active' : '');
+  document.getElementById('tabStreak').className = 'cc-tab' + (name==='streak' ? ' active' : '');
+  if (name === 'board') renderHistoryLog();
+  if (name === 'streak') renderStreak();
+}
+window.switchTab = switchTab;
+
+function nowHM(){
+  const d = new Date();
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+document.getElementById('drinkTime').value = nowHM();
+
+document.getElementById('drinkType').addEventListener('change', (e)=>{
+  document.getElementById('customMg').style.display = e.target.value === '0' ? 'block' : 'none';
+});
+
+document.getElementById('threshold').addEventListener('input', (e)=>{
+  document.getElementById('thresholdOut').textContent = e.target.value + ' mg';
+  render();
+});
+
+document.getElementById('reason').addEventListener('change', render);
+
+document.getElementById('addBtn').addEventListener('click', ()=>{
+  const typeVal = document.getElementById('drinkType').value;
+  let mg = parseFloat(typeVal);
+  let label = drinkNames[typeVal];
+  if (typeVal === '0'){
+    mg = parseFloat(document.getElementById('customMg').value) || 0;
+  }
+  const time = document.getElementById('drinkTime').value;
+  if (!time || mg <= 0) return;
+  entries.push({ id: idCounter++, mg, label, time });
+
+  localStorage.setItem('cc_today_entries', JSON.stringify(entries));
+  autoAdjustThreshold();
+  render();
+});
+
+function autoAdjustThreshold() {
+  let totalIntake = entries.reduce((sum, e) => sum + e.mg, 0);
+  let recommendedThreshold = 50;
+  if (totalIntake > 200) recommendedThreshold = 75;
+  else if (totalIntake > 100) recommendedThreshold = 60;
+  else recommendedThreshold = 45;
+
+  document.getElementById('threshold').value = recommendedThreshold;
+  document.getElementById('thresholdOut').textContent = recommendedThreshold + ' mg';
+}
+
+function entryDate(timeStr){
+  const [h,m] = timeStr.split(':').map(Number);
+  const d = new Date();
+  d.setHours(h, m, 0, 0);
+  return d;
+}
+
+function remainingAt(refDate){
+  let total = 0;
+  for (const e of entries){
+    const start = entryDate(e.time);
+    const elapsedHours = (refDate - start) / 3600000;
+    if (elapsedHours < 0) continue;
+    total += e.mg * Math.pow(0.5, elapsedHours / 5);
+  }
+  return total;
+}
+
+function formatTime(d){
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+
+function renderList(){
+  const list = document.getElementById('entryList');
+  list.innerHTML = '';
+  
+  let totalToday = entries.reduce((sum, e) => sum + e.mg, 0);
+  document.getElementById('totalTodaySum').textContent = `오늘 총 섭취량: ${totalToday} mg`;
+
+  if (entries.length === 0){
+    list.innerHTML = '<p class="cc-muted">아직 입력된 섭취 기록이 없어요.</p>';
+    return;
+  }
+  entries.forEach(e=>{
+    const row = document.createElement('div');
+    row.className = 'cc-entry';
+    row.innerHTML = '<span>' + e.time + ' · ' + e.label + ' · ' + Math.round(e.mg) + 'mg</span>';
+    const btn = document.createElement('button');
+    btn.textContent = '삭제';
+    btn.addEventListener('click', ()=>{ 
+      entries = entries.filter(x=>x.id!==e.id); 
+      localStorage.setItem('cc_today_entries', JSON.stringify(entries));
+      render(); 
+    });
+    row.appendChild(btn);
+    list.appendChild(row);
+  });
+}
+
+function calculateTrend() {
+  let totalToday = entries.reduce((sum, e) => sum + e.mg, 0);
+  let yesterdayLog = historyLog[yesterdayStr()];
+  const trendEl = document.getElementById('compareYesterday');
+
+  if (!yesterdayLog || yesterdayLog.total === 0) {
+    trendEl.textContent = "비교 대상 없음";
+    trendEl.className = "cc-stat-value";
+    return;
+  }
+
+  let yesterdayTotal = yesterdayLog.total;
+  let rate = ((totalToday - yesterdayTotal) / yesterdayTotal) * 100;
+
+  if (rate > 0) {
+    trendEl.innerHTML = `<span class="trend-up-text">▲ +${Math.round(rate)}%</span>`;
+  } else if (rate < 0) {
+    trendEl.innerHTML = `<span class="trend-down-text">▼ ${Math.round(rate)}%</span>`;
+  } else {
+    trendEl.textContent = "어제와 동일";
+    trendEl.className = "cc-stat-value";
+  }
+}
+
+function buildPrescription(nowAmt, reason){
+  if (entries.length === 0) return '섭취 기록을 추가하면 실시간 피드백이 나옵니다.';
+  const reasonAdvice = {
+    habit: '습관형 섭취 성향입니다. 오늘 이후엔 시원한 탄산수나 보리차로 대체 시도를 권장합니다.',
+    stress: '스트레스성 섭취입니다. 고카페인은 각성을 불러와 더 불안해질 수 있으니 스트레칭을 추천합니다.',
+    fatigue: '피로 누적 해소용입니다. 카페인 약발이 끝나면 더 피곤해지니 20분간 토막잠을 자보세요.',
+    taste: '음료 맛이 좋아서 드셨군요! 다음 번엔 동일한 맛의 디카페인 메뉴를 골라보는 건 어떨까요?'
+  };
+  let level = '';
+  if (nowAmt >= 150) level = '현재 체내 농도가 과부하 상태입니다. ';
+  else if (nowAmt >= 50) level = '경고 구역 진입! 각성 물질이 한창 활동 중입니다. ';
+  else level = '안전 구역입니다. 체내에 부담이 적은 상태입니다. ';
+  return level + (reasonAdvice[reason] || '');
+}
+
+function renderChart(){
+  const now = new Date();
+  const threshold = parseFloat(document.getElementById('threshold').value);
+  const points = [];
+  let safeTime = null;
+  for (let m = 0; m <= 720; m += 15){
+    const t = new Date(now.getTime() + m*60000);
+    const val = remainingAt(t);
+    points.push({m, val});
+    if (safeTime === null && val <= threshold){
+      safeTime = t;
+    }
+  }
+  const maxVal = Math.max(threshold, ...points.map(p=>p.val), 10);
+  const w = 640, h = 200, padL = 30, padB = 20, padT = 10;
+  const plotW = w - padL - 10, plotH = h - padT - padB;
+  function x(m){ return padL + (m/720) * plotW; }
+  function y(v){ return padT + plotH - (v/maxVal) * plotH; }
+  
+  let svg = '';
+  
+  let highlightPoints = points.filter(p => p.val > threshold);
+  if(highlightPoints.length > 0) {
+    let startX = x(highlightPoints[0].m);
+    let endX = x(highlightPoints[highlightPoints.length - 1].m);
+    let rectW = endX - startX;
+    if(rectW < 5) rectW = 5;
+    svg += '<rect x="' + startX + '" y="' + padT + '" width="' + rectW + '" height="' + plotH + '" fill="rgba(214, 87, 127, 0.15)" stroke="none" />';
+  }
+
+  let path = 'M ' + points.map(p => x(p.m) + ' ' + y(p.val)).join(' L ');
+  const thresholdY = y(threshold);
+  
+  svg += '<line x1="' + padL + '" y1="' + thresholdY + '" x2="' + (w-10) + '" y2="' + thresholdY + '" stroke="#D9A9B8" stroke-dasharray="4 4" stroke-width="1" />';
+  svg += '<text x="' + (w-10) + '" y="' + (thresholdY - 4) + '" text-anchor="end" font-size="11" fill="#B295A0">기준 ' + Math.round(threshold) + 'mg</text>';
+  svg += '<path d="' + path + '" fill="none" stroke="#D6577F" stroke-width="2.5" />';
+  
+  if (safeTime){
+    const mAtSafe = (safeTime - now) / 60000;
+    svg += '<circle cx="' + x(mAtSafe) + '" cy="' + y(threshold) + '" r="4.5" fill="#D6577F" />';
+  }
+  for (let m = 0; m <= 720; m += 180){
+    const t = new Date(now.getTime() + m*60000);
+    svg += '<text x="' + x(m) + '" y="' + (h-4) + '" text-anchor="middle" font-size="11" fill="#B295A0">' + formatTime(t) + '</text>';
+  }
+  document.getElementById('chart').innerHTML = svg;
+  
+  const nowAmt = remainingAt(now);
+  document.getElementById('nowAmount').textContent = Math.round(nowAmt) + ' mg';
+  document.getElementById('nowFace').textContent = getFace(nowAmt);
+  document.getElementById('safeTime').textContent = safeTime ? formatTime(safeTime) : '12시간 내 불가능';
+  document.getElementById('prescription').textContent = buildPrescription(nowAmt, document.getElementById('reason').value);
+}
+
+function render(){
+  renderList();
+  renderChart();
+  calculateTrend();
+}
+render();
+setInterval(render, 60000);
+
+// 오늘 마감 및 내부 보드 저장 기능
+document.getElementById('saveDayBtn').addEventListener('click', () => {
+  const totalToday = entries.reduce((sum, e) => sum + e.mg, 0);
+  if(totalToday === 0) {
+    alert("기록할 카페인 데이터가 없습니다 음료를 먼저 추가해주세요.");
+    return;
+  }
+  
+  const today = todayStr();
+  historyLog[today] = {
+    date: today,
+    total: totalToday,
+    count: entries.length,
+    reason: document.getElementById('reason').value
+  };
+
+  localStorage.setItem('cc_history_log', JSON.stringify(historyLog));
+  document.getElementById('saveStatus').textContent = `🎉 [${today}] 오늘 하루 마감 기록 완료!`;
+  setTimeout(() => { document.getElementById('saveStatus').textContent = ""; }, 3000);
+});
+
+// 누적 리스트 보드 렌더링
+function renderHistoryLog() {
+  const logContainer = document.getElementById('historyLogList');
+  logContainer.innerHTML = "";
+
+  const keys = Object.keys(historyLog).sort((a,b) => new Date(b) - new Date(a));
+  
+  if(keys.length === 0) {
+    logContainer.innerHTML = '<p class="cc-muted" style="text-align:center; padding: 20px 0;">아직 최종 마감 저장된 일별 데이터가 없습니다.</p>';
+    document.getElementById('totalRecordedDays').textContent = "0일";
+    document.getElementById('averageCaffeine').textContent = "0 mg";
+    return;
+  }
+
+  let totalSum = 0;
+  keys.forEach(k => {
+    const item = historyLog[k];
+    totalSum += item.total;
+
+    const row = document.createElement('div');
+    row.className = 'cc-entry';
+    row.innerHTML = `
+      <span>📅 <strong>${item.date}</strong> (${reasonNames[item.reason] || '기본'})</span>
+      <span style="font-weight:700; color:var(--accent-hover);">${item.total} mg (총 ${item.count}건)</span>
+    `;
+    logContainer.appendChild(row);
+  });
+
+  document.getElementById('totalRecordedDays').textContent = keys.length + "일";
+  document.getElementById('averageCaffeine').textContent = Math.round(totalSum / keys.length) + " mg";
+}
+
+function clearAllHistory() {
+  if(confirm("정말로 일별 누적 기록을 전체 삭제하시겠습니까? 데이터가 초기화됩니다.")) {
+    localStorage.removeItem('cc_history_log');
+    historyLog = {};
+    renderHistoryLog();
+  }
+}
+
+// 챌린지 영역
+function renderStreak() {
+  document.getElementById('myStreak').textContent = (streakData.count || 0) + '일';
+}
+
+document.getElementById('markFreeBtn').addEventListener('click', () => {
+  const today = todayStr();
+  if (streakData.lastFreeDate === today){
+    alert('이미 오늘의 무카페인 선언을 완료했습니다!');
+    return;
+  }
+  
+  // 연속성 체크
+  if (streakData.lastFreeDate === yesterdayStr()) {
+    streakData.count = (streakData.count || 0) + 1;
+  } else {
+    streakData.count = 1; // 깨졌으면 다시 1일차부터 시작
+  }
+  
+  streakData.lastFreeDate = today;
+  localStorage.setItem('cc_streak_data', JSON.stringify(streakData));
+  alert('오늘의 디카페인 성공! 대단해요 👏');
+  renderStreak();
+});
+</script>
